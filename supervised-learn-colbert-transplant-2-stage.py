@@ -22,7 +22,6 @@ os.environ["WANDB_MODE"] = "disabled"
 # =========================
 
 BASE_MODEL_PATH = "bert-base-uncased"
-#BASE_MODEL_PATH = "archaeobert_mlm/adapter"
 
 GENERAL_PAIRS_CSV = "data/general_pairs.csv"
 DATASET_PAIRS_CSV = "data/dataset_pairs.csv"
@@ -407,18 +406,9 @@ def run_two_stage_experiment(
 if __name__ == "__main__":
     set_seed(SEED)
 
-    # general -> dataset
-    # run_two_stage_experiment(
-    #     run_name="general_then_dataset",
-    #     stage1_csv=GENERAL_PAIRS_CSV,
-    #     stage2_csv=DATASET_PAIRS_CSV,
-    #     base_model_path=BASE_MODEL_PATH,
-    # )
-
-    # dataset -> general
     run_two_stage_experiment(
-        run_name="dataset_then_general",
-        stage1_csv=DATASET_PAIRS_CSV,
-        stage2_csv=GENERAL_PAIRS_CSV,
+        run_name="general_then_dataset",
+        stage1_csv=GENERAL_PAIRS_CSV,
+        stage2_csv=DATASET_PAIRS_CSV,
         base_model_path=BASE_MODEL_PATH,
     )
