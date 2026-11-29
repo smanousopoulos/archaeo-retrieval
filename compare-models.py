@@ -300,7 +300,7 @@ def main():
     models_to_test = {
         "0 BM25": (None, "bm25"),
         "1 Colbert (colbertv2.0)": ("colbert-ir/colbertv2.0", "colbert"),
-        "2 Colbert Domain Adapted (bert->sft->colbert)": ("colbert_transplant_two_stage_runs/dataset_then_general/stage2", "transplant"),
+        "2 Colbert Domain Adapted (bert->sft->colbert)": ("colbert_transplant_two_stage_runs/general_then_dataset/stage2", "transplant"),
 
         "3 CrossEncoder (mxbai-rerank-lg-v1)": ("mixedbread-ai/mxbai-rerank-large-v1", "cross_encoder"),
         "4 Dense (bge-lg)": ("BAAI/bge-large-en-v1.5", "dense"),
