@@ -1,259 +1,233 @@
 # Archaeological retrieval models
 
-This repository contains scripts to fine-tune a BGE dense retriever, train a BERT backbone for a ColBERT adaptation experiment, and compare the resulting models with lexical and neural retrieval baselines. It also provides the evaluation results and an interactive explorer of the top-10 rankings.
+This repository accompanies *Digging through archaeological data: Towards semantic search using neural retrieval models*. It provides scripts for domain adaptation and evaluation of neural retrieval models using English-language archaeological documentation from the Corinth Excavations of the American School of Classical Studies at Athens (ASCSA).
 
-## Published models and research data
+The study compares lexical, dense, late-interaction and cross-encoder retrieval, with particular attention to archaeological terminology, implicit semantic relationships and graded relevance.
 
-The trained retrieval model is available on Hugging Face:
+## Resources
 
-- **Domain-adapted BGE:** [smanousopoulos/archaeo-bge](https://huggingface.co/smanousopoulos/archaeo-bge)
+- **Published model:** [Domain-adapted BGE on Hugging Face](https://huggingface.co/smanousopoulos/archaeo-bge)
+- **Research archive:** [Zenodo](https://doi.org/10.5281/zenodo.23858292)
+- **Interactive explorer:** [Compare top-10 rankings](https://smanousopoulos.github.io/archaeo-retrieval/)
 
-The source code and associated research data, including training pairs, evaluation queries, document descriptions, and relevance judgments, are archived on [Zenodo](https://doi.org/10.5281/zenodo.23670935).
+The revised evaluation uses 46 queries and 300 descriptions. The archive and interactive explorer should be updated to the corresponding release before they are used as sources for these revised results.
 
-For details of the training procedures, experimental design, and interpretation of the results, see the accompanying research paper.
+## Quick start: semantic search
 
-## Evaluation results
+Use the published BGE model to rank archaeological descriptions. No training data or GPU is required for this example. An internet connection is required for the initial model download.
 
-Six retrieval configurations were evaluated using **34 archaeological queries**, **160 document descriptions**, and graded relevance judgments (**0 = irrelevant**, **1 = partially relevant**, **2 = highly relevant**).
-
-The configurations comprise BM25, pretrained and domain-adapted ColBERT, pretrained and domain-adapted BGE, and an mxbai-rerank cross-encoder.
-
-### Interactive top-10 ranking explorer
-
-**[Explore the top-10 rankings](https://smanousopoulos.github.io/archaeo-retrieval/)**
-
-Select any evaluation query to compare all six models' top-10 rankings side by side. The compact ranking table shows document excerpts and relevance grades; selecting a result reveals its **full document description** and model score. The explorer also shows **nDCG@10 for the selected query** and provides CSV export. It is a static HTML page with no Python server required.
-
-### Overall retrieval effectiveness
-
-Results from the updated evaluation run (mean across 34 queries):
-
-| Model | P@10 | R@10 | F1@10 | nDCG@10 |
-|---|---:|---:|---:|---:|
-| BM25 | 0.253 | 0.290 | 0.232 | 0.344 |
-| ColBERT | 0.321 | 0.354 | 0.289 | 0.427 |
-| ColBERT-A (domain-adapted) | 0.444 | 0.509 | 0.407 | 0.601 |
-| Cross-encoder (mxbai-rerank) | 0.506 | 0.579 | 0.468 | 0.652 |
-| BGE | 0.400 | 0.448 | 0.363 | 0.520 |
-| BGE-A (domain-adapted) | 0.491 | 0.567 | 0.452 | 0.643 |
-
-The **cross-encoder** has the highest mean nDCG@10 (**0.652**), narrowly ahead of domain-adapted BGE (**0.643**). Domain adaptation improves nDCG@10 for both BGE (0.520 to 0.643, **+0.123**) and ColBERT (0.427 to 0.601, **+0.174**). These are descriptive differences, not statistical-significance findings.
-
-### Downloadable results
-
-- [Overall evaluation metrics](results/overall_metrics.csv)
-- [Results by query category](results/category_metrics.csv)
-- [Complete per-query metrics](results/per_query_metrics.csv)
-- [Top-10 rankings with full document descriptions](results/top10_rankings_full.csv)
-
-The per-query file reports Precision@10, Recall@10, F1@10 and nDCG@10 for each query/model combination. The top-10 file includes query identifiers and wording, model, rank, four-decimal scores, relevance grades, and **complete document descriptions as printed in the latest evaluation run**. It contains 2,040 ranked entries (34 queries × six models × 10 positions). The explorer keeps the grid excerpts brief for readability but shows the full text on selection.
-
-These results should be interpreted as exploratory, given the relatively small, researcher-curated evaluation collection. The Zenodo record provides a versioned research archive; check that the appropriate release contains these exact updated result files before citing it as their location.
-
-## Quick Start: Semantic Search
-Use the published [domain-adapted BGE model](https://huggingface.co/smanousopoulos/archaeo-bge) to rank archaeological document descriptions against a natural-language query.
-
-No training dataset or GPU is required for this example. An internet connection is needed the first time the model is downloaded.
-
-### Install dependencies
 ```bash
 pip install sentence-transformers numpy
 ```
-### Run an example search
+
 ```python
 from sentence_transformers import SentenceTransformer
-
 import numpy as np
 
-MODEL_NAME = "smanousopoulos/archaeo-bge"
-
-model = SentenceTransformer(MODEL_NAME)
-
+model = SentenceTransformer("smanousopoulos/archaeo-bge")
 query = "prehistoric drinking vessel"
-
 documents = [
-
     "A Late Helladic kylix with a shallow bowl and two handles.",
-
-    "A Roman bronze coin depicting the emperor Justinian on the obverse.",
-
-    "Palestinian amphora with broad, bag-shaped body and short collar rim with plain rounded lip.",
-
+    "A Late Antique bronze coin depicting the emperor Justinian.",
+    "Palestinian amphora with broad, bag-shaped body and short collar rim.",
     "A Mycenaean goblet dating to the 12th century BCE.",
-
-    "A Classical black-glazed kantharos",
-
+    "A Classical black-glazed kantharos.",
 ]
 
 query_embedding = model.encode(query, normalize_embeddings=True)
-
 document_embeddings = model.encode(documents, normalize_embeddings=True)
-
-# Cosine similarity for normalized vectors.
-
 scores = document_embeddings @ query_embedding
 
-ranked_indices = np.argsort(scores)[::-1]
-
-print(f"\nQuery: {query}\n")
-
-print("Ranked results:\n")
-
-for rank, index in enumerate(ranked_indices, start=1):
-
+for rank, index in enumerate(np.argsort(scores)[::-1], start=1):
     print(f"{rank}. Score: {scores[index]:.4f}")
-
     print(f"   {documents[index]}\n")
 ```
-The script downloads the model from Hugging Face, encodes one query and **five** example document descriptions, and ranks them by cosine similarity. To try your own examples, change the `query` and `documents` variables, or save this snippet as `example_search.py`.
 
-**Note:** Similarity scores indicate relative semantic similarity, not probabilities of relevance.
+Similarity scores represent relative semantic similarity, not probabilities of relevance. Modify the query and descriptions to experiment with your own examples.
 
-## Installation
-Use a Python environment with a compatible PyTorch/CUDA installation if you plan to train or evaluate models on a GPU.
-```bash
-python -m venv .venv
+## Evaluation and results
 
-source .venv/bin/activate
+The revised evaluation comprises **46 queries**, **300 short synthetic archaeological document descriptions**, and researcher-curated graded relevance judgements. The collection includes 100 in-domain distractors assigned grade 0 for every query.
 
-# Windows: .venv\Scripts\activate
+| Grade | Meaning |
+|---|---|
+| 0 | Non-relevant |
+| 1 | Partially or potentially relevant |
+| 2 | Fully relevant |
 
-python -m pip install --upgrade pip
+Precision, recall and F1 treat grades 1 and 2 as relevant; nDCG@10 retains the graded distinctions and is the primary comparison metric.
 
-python -m pip install -r requirements.txt
-```
-Install a CUDA-compatible PyTorch build if the default installation is not appropriate for your system. The training scripts use `fp16=True`, and model comparison defaults to CUDA.
+### Overall retrieval effectiveness
 
-## Input files
-Run commands from the repository root. The training scripts expect:
-```text
-data/
+Mean scores across all 46 queries for the six configurations reported in the paper:
 
-├── general_pairs.csv       # General positive query-document pairs
+| Model | P@10 | R@10 | F1@10 | nDCG@10 |
+|---|---:|---:|---:|---:|
+| BM25 | 0.304 | 0.255 | 0.239 | 0.354 |
+| ColBERT | 0.433 | 0.374 | 0.351 | 0.493 |
+| ColBERT-A | 0.528 | 0.434 | 0.419 | 0.572 |
+| Cross-encoder (mxbai-rerank) | 0.550 | 0.488 | 0.458 | 0.653 |
+| BGE | 0.470 | 0.409 | 0.382 | 0.534 |
+| BGE-A | **0.596** | **0.502** | **0.479** | **0.662** |
 
-└── dataset_pairs.csv       # Archaeological positive query-document pairs
-```
-Each training CSV must contain `query` and `document` columns. Additional original metadata columns may be retained.
+ColBERT-A and BGE-A denote the domain-adapted configurations. ColBERT-A corresponds to configuration 2B in the evaluation outputs. The cross-encoder was evaluated directly over the document collection, without additional archaeological fine-tuning.
 
-## Train the BGE model
-```bash
-python supervised-learn-bge-2-stage.py
-```
-The script starts from `BAAI/bge-large-en-v1.5` and trains in two stages:
+BGE-A achieved the highest observed mean nDCG@10, followed by the cross-encoder. Domain adaptation improved mean nDCG@10 by 16.0% for ColBERT and 23.9% for BGE. These are descriptive findings on a controlled benchmark, not evidence of statistical significance or general architectural superiority.
 
-1. General pairs (`data/general_pairs.csv`)
+### Result files and interactive explorer
 
-2. Archaeological dataset pairs (`data/dataset_pairs.csv`)
+The repository uses the following paths for curated results:
 
-The final model is saved to:
-```text
-bge_results/bge_large_stage2/
-```
-## Train the backbone for the ColBERT experiment
-```bash
-python supervised-learn-colbert-transplant-2-stage.py
-```
-**Important:** This script fine-tunes a Sentence Transformers BERT encoder for **backbone transplantation into ColBERT**. It does **not** train the complete ColBERT model end-to-end.
+- [Overall metrics](results/overall_metrics.csv)
+- [Category-level metrics](results/category_metrics.csv)
+- [Per-query metrics](results/per_query_metrics.csv)
+- [Top-10 rankings with full descriptions](results/top10_rankings_full.csv)
 
-The script starts from `bert-base-uncased` and uses the opposite training order to the BGE experiment:
+The [interactive explorer](https://smanousopoulos.github.io/archaeo-retrieval/) compares top-10 rankings, relevance grades, full descriptions and per-query nDCG@10. For the revised benchmark, the six reported configurations produce 2,760 top-10 entries (46 × 6 × 10). The rankings and explorer must be regenerated from the revised run; do not treat an earlier release as the revised evaluation.
 
-1. Archaeological dataset pairs (`data/dataset_pairs.csv`)
+## Research data and availability
 
-2. General pairs (`data/general_pairs.csv`)
+### Training data
 
-The final stage model is saved to:
-```text
-colbert_transplant_two_stage_runs/dataset_then_general/stage2/
-```
-During comparison, `compare-models.py` loads the pretrained `colbert-ir/colbertv2.0` checkpoint and attempts to load the adapted BERT backbone into it. Inspect the printed missing/unexpected weight keys when reproducing this adaptation.
+The full training collection described in the paper consists of:
 
-## Evaluating the models
-Provide the separately distributed evaluation CSV at:
-```text
-data/evaluation/evaluation_data.csv
-```
-Expected columns:
+| File | Training source | Full training count |
+|---|---|---:|
+| `data/general_pairs.csv` | Archaeological reports and scholarly publications | 8,413 |
+| `data/dataset_pairs.csv` | Corinth Excavations database records | 4,268 |
+
+Each CSV requires `query` and `document` columns. Additional metadata columns may be retained.
+
+**Copyright and public release.** The publicly distributed `general_pairs.csv` contains only pairs derived from openly accessible archaeological reports. Pairs derived from copyrighted scholarly publications are excluded from the public release due to copyright restrictions. The count of 8,413 refers to the complete general-pair collection used in the study, not the publicly distributed subset.
+
+The public data therefore support reproduction of the adaptation methodology, but retraining on them alone cannot exactly reproduce the training conditions or guarantee the model checkpoints and results reported in the paper.
+
+### Evaluation data
+
+Obtain the revised evaluation CSV from the accompanying research materials and place it at `data/evaluation/evaluation_data.csv`. Expected columns:
+
 ```text
 query_id,query,category,doc,relevance
 ```
-The evaluation CSV and trained model checkpoints are **not included** in this source package. Complete the training steps above, or modify the paths in the `models_to_test` dictionary in `compare-models.py` to point to your checkpoints.
 
-Run:
+The revised evaluation contains 46 × 300 = 13,800 query–document relevance judgements. Consult the paper for the relevance framework, including documentary and interpretative uncertainty and the treatment of negation.
+
+## Training and evaluation
+
+### Installation
+
+Run commands from the repository root. Create a Python environment with a compatible PyTorch/CUDA installation for GPU training and evaluation.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+# Windows: .venv\Scripts\activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+The training scripts use `fp16=True`, and model comparison defaults to CUDA. Install a compatible PyTorch build if needed.
+
+### Domain-adapted BGE (BGE-A)
+
+```bash
+python supervised-learn-bge-2-stage.py
+```
+
+The script starts from `BAAI/bge-large-en-v1.5` and applies supervised contrastive fine-tuning in two stages:
+
+1. General pairs.
+2. Dataset pairs.
+
+Expected final checkpoint: `bge_results/bge_large_stage2/`.
+
+### Domain-adapted ColBERT (ColBERT-A)
+
+The reported configuration (2B) starts from `bert-base-uncased` and uses the same general-to-dataset training order, without preliminary MLM.
+
+```bash
+python supervised-learn-colbert-transplant-2-stage.py
+```
+
+Ensure the script is configured for **general pairs followed by dataset pairs** before running it. The expected final checkpoint for the reported configuration is:
+
+```text
+colbert_transplant_two_stage_runs/general_then_dataset/stage2/
+```
+
+The comparison configuration corresponding to ColBERT-A is:
+
+```python
+"2B Colbert Domain Adapted (bert->sft->colbert)": (
+    "colbert_transplant_two_stage_runs/general_then_dataset/stage2",
+    "transplant",
+),
+```
+
+The script fine-tunes a BERT encoder using mean-pooled representations and Multiple Negatives Ranking Loss (MNRL). During evaluation, its weights are transferred into the pretrained `colbert-ir/colbertv2.0` architecture, retaining late interaction and MaxSim scoring. This is encoder adaptation, not end-to-end ColBERT training. Inspect the reported missing and unexpected weight keys when reproducing the transfer.
+
+### Run the evaluation
+
+Ensure the evaluation CSV and required model checkpoints are available. Adjust the `models_to_test` dictionary in `compare-models.py` to match their locations. Use configuration 2B for ColBERT-A when reproducing the six-model comparison in the paper.
+
 ```bash
 python compare-models.py
 ```
-The comparison script evaluates BM25, original and adapted BGE, original and adapted ColBERT, and a cross-encoder baseline. Its generated outputs are:
+
+Generated outputs:
+
 ```text
-compare_results/per_query_model_results.csv
-
-compare_results/overall_summary.csv
-
-compare_results/category_summary.csv
-
-compare_results/query_counts_by_category.csv
+compare_results/
+├── overall_summary.csv
+├── category_summary.csv
+├── per_query_model_results.csv
+└── query_counts_by_category.csv
 ```
-The `results/` directory contains the curated results accompanying the paper, whereas `compare_results/` holds outputs generated by an evaluation run. Do not assume the two directories reflect identical experiments unless their model revisions and settings match.
+
+The raw evaluation may contain additional experimental configurations. The curated `results/` files should retain the six configurations reported in the paper. Keep model revisions, evaluation data and settings consistent when generating the explorer and result tables.
+
+## Reproducibility and limitations
+
+- Both adaptation procedures use MNRL and validation-based checkpoint selection.
+- The training scripts split training and validation by row; documents associated with multiple queries may appear in both sets. Document-grouped splitting would provide document-disjoint validation.
+- The custom document-unique batch sampler does not eliminate all semantic false negatives.
+- The public training release excludes copyrighted publication-derived pairs, as described above.
+- The final configuration selection was informed by preliminary experiments on the evaluation benchmark itself, potentially introducing model-selection bias.
+- The evaluation is exploratory and uses a small, researcher-curated collection of short descriptions. Results should not be generalised directly to longer texts or other collections.
+- Preserve the exact BM25 tokenisation and tie-handling settings. Record dependency versions, hardware, random seeds, model revisions and training hyperparameters for reproducibility.
+
+See the accompanying paper for the experimental design, relevance assessment and interpretation of the results.
 
 ## Repository layout
+
 ```text
 .
-
 ├── README.md
-
 ├── example_search.py
-
 ├── requirements.txt
-
 ├── compare-models.py
-
 ├── supervised-learn-bge-2-stage.py
-
 ├── supervised-learn-colbert-transplant-2-stage.py
-
 ├── docs/
-
-│   └── index.html                # Interactive ranking explorer
-
+│   └── index.html
 ├── results/
-
 │   ├── overall_metrics.csv
-
 │   ├── category_metrics.csv
-
 │   ├── per_query_metrics.csv
-
 │   └── top10_rankings_full.csv
-
 ├── scripts/
-
-│   └── parse_results_log.py     # Optional log-to-results converter
-
-└── data/
-
+│   └── parse_results_log.py
+└── data/                       # Training and evaluation inputs
+    ├── general_pairs.csv       # Public subset
+    ├── dataset_pairs.csv
     └── evaluation/
-
-        └── evaluation_data.csv  # Separately distributed
+        └── evaluation_data.csv
 ```
-To publish the interactive explorer, enable **GitHub Pages** for the repository, choosing **Deploy from a branch** → your default branch → **`/docs`**. Once the site is live, use its URL in the explorer link above.
 
-## Reproducibility notes
-- Training uses `MultipleNegativesRankingLoss` and validation-based checkpoint selection.
+The layout includes expected input paths; separately distributed files may need to be downloaded and placed there.
 
-- The training scripts currently split training and validation **by row**. Documents with multiple query variants can therefore appear in both sets. A document-grouped split is preferable for document-disjoint validation.
+## Licence
 
-- Both training scripts define a custom document-unique batch sampler. This does not eliminate all semantic false negatives.
+The source code is released under the Apache License 2.0. See [LICENSE](LICENSE).
 
-- BM25 preprocessing normalizes punctuation during tokenization (for example, `prehistoric.` matches `prehistoric`). The evaluation depends on the exact tokenizer and tie-handling behavior; preserve those settings for reproduction.
-
-- Record Python and dependency versions, GPU/CUDA configuration, random seeds, and pretrained model revisions for exact reproduction.
-
-- The training scripts were inspected but not run through full GPU training as part of the package review.
-
-- The interactive explorer shows compact excerpts in the comparison grid and the full document description from the evaluation log in the selected-result panel. Refer to the evaluation dataset for the underlying gold-standard judgments.
-
-## License
-The source code in this repository is released under the Apache License 2.0.
-
-Datasets and model checkpoints may be subject to separate licenses, as specified in their respective directories or model cards. Third-party archaeological texts and pretrained model components remain subject to their original licenses and applicable rights.
-
-See the [LICENSE](LICENSE) file for details.
+Datasets and model checkpoints may be subject to separate licences, as specified in their accompanying documentation or model cards. Third-party archaeological texts and pretrained model components remain subject to their original licences and applicable rights. The source-code licence does not extend to copyrighted third-party publications.
