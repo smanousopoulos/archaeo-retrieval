@@ -1,31 +1,31 @@
 ﻿category,model,query_count,precision_at_10,recall_at_10,f1_at_10,ndcg_at_10
-One concept,BM25,10,0.39,0.29,0.296,0.516
-One concept with modifiers,BM25,11,0.291,0.355,0.275,0.35
-Two concepts,BM25,4,0.175,0.307,0.217,0.385
-Two concepts with modifiers,BM25,6,0.117,0.288,0.158,0.18
-Negation,BM25,3,0.033,0.033,0.033,0.027
-One concept,ColBERT,10,0.47,0.342,0.355,0.582
-One concept with modifiers,ColBERT,11,0.364,0.402,0.323,0.481
-Two concepts,ColBERT,4,0.325,0.578,0.408,0.552
-Two concepts with modifiers,ColBERT,6,0.083,0.247,0.118,0.143
-Negation,ColBERT,3,0.133,0.123,0.127,0.113
-One concept,ColBERT-A,10,0.66,0.428,0.473,0.756
-One concept with modifiers,ColBERT-A,11,0.464,0.585,0.45,0.608
-Two concepts,ColBERT-A,4,0.275,0.478,0.34,0.545
-Two concepts with modifiers,ColBERT-A,6,0.25,0.67,0.347,0.532
-Negation,ColBERT-A,3,0.267,0.22,0.24,0.279
-One concept,Cross-encoder,10,0.74,0.486,0.532,0.75
-One concept with modifiers,Cross-encoder,11,0.527,0.64,0.51,0.728
-Two concepts,Cross-encoder,4,0.375,0.672,0.475,0.62
-Two concepts with modifiers,Cross-encoder,6,0.283,0.692,0.38,0.562
-Negation,Cross-encoder,3,0.267,0.313,0.267,0.272
-One concept,BGE,10,0.58,0.379,0.412,0.641
-One concept with modifiers,BGE,11,0.427,0.458,0.392,0.533
-Two concepts,BGE,4,0.3,0.547,0.38,0.506
-Two concepts with modifiers,BGE,6,0.217,0.615,0.31,0.433
-Negation,BGE,3,0.2,0.17,0.183,0.264
-One concept,BGE-A,10,0.71,0.458,0.508,0.796
-One concept with modifiers,BGE-A,11,0.509,0.626,0.487,0.66
-Two concepts,BGE-A,4,0.35,0.627,0.44,0.602
-Two concepts with modifiers,BGE-A,6,0.25,0.692,0.353,0.471
-Negation,BGE-A,3,0.367,0.377,0.343,0.472
+One concept,BM25,11,0.555,0.266,0.338,0.546
+One concept with modifiers,BM25,10,0.32,0.329,0.288,0.396
+Two concepts,BM25,8,0.2,0.241,0.19,0.333
+Two concepts with modifiers,BM25,9,0.156,0.217,0.166,0.256
+Negation,BM25,8,0.212,0.206,0.172,0.169
+One concept,ColBERT,11,0.645,0.31,0.393,0.627
+One concept with modifiers,ColBERT,10,0.47,0.439,0.409,0.572
+Two concepts,ColBERT,8,0.475,0.496,0.432,0.568
+Two concepts with modifiers,ColBERT,9,0.267,0.359,0.278,0.421
+Negation,ColBERT,8,0.238,0.276,0.22,0.217
+One concept,ColBERT-A,11,0.745,0.34,0.439,0.717
+One concept with modifiers,ColBERT-A,10,0.51,0.449,0.437,0.612
+Two concepts,ColBERT-A,8,0.475,0.473,0.42,0.512
+Two concepts with modifiers,ColBERT-A,9,0.467,0.577,0.469,0.624
+Negation,ColBERT-A,8,0.375,0.346,0.31,0.326
+One concept,Cross-encoder,11,0.709,0.347,0.437,0.701
+One concept with modifiers,Cross-encoder,10,0.62,0.561,0.541,0.771
+Two concepts,Cross-encoder,8,0.562,0.562,0.505,0.721
+Two concepts with modifiers,Cross-encoder,9,0.5,0.647,0.516,0.723
+Negation,Cross-encoder,8,0.288,0.337,0.275,0.291
+One concept,BGE,11,0.682,0.321,0.408,0.669
+One concept with modifiers,BGE,10,0.5,0.459,0.43,0.558
+Two concepts,BGE,8,0.4,0.441,0.374,0.477
+Two concepts with modifiers,BGE,9,0.422,0.576,0.443,0.638
+Negation,BGE,8,0.262,0.247,0.224,0.26
+One concept,BGE-A,11,0.836,0.383,0.495,0.8
+One concept with modifiers,BGE-A,10,0.59,0.545,0.517,0.689
+Two concepts,BGE-A,8,0.6,0.591,0.532,0.709
+Two concepts with modifiers,BGE-A,9,0.478,0.62,0.491,0.698
+Negation,BGE-A,8,0.4,0.389,0.346,0.353
