@@ -19,7 +19,7 @@ This repository provides the training and evaluation scripts, publicly available
 
 ## Evaluation and results
 
-The evaluation dataset comprises **46 archaeological queries** and **300 short synthetic archaeological document descriptions**, including 100 in-domain distractors. Each query–document pair is assigned a graded relevance judgement.
+The evaluation dataset comprises **46 archaeological queries** and **300 short archaeological document descriptions**, including 100 in-domain distractors. Each query–document pair is assigned a graded relevance judgement.
 
 | Grade | Meaning |
 |---|---|
@@ -37,14 +37,14 @@ Mean scores across all 46 evaluation queries:
 
 | Model | P@10 | R@10 | F1@10 | nDCG@10 |
 |---|---:|---:|---:|---:|
-| BM25 | 0.304 | 0.255 | 0.239 | 0.354 |
-| ColBERT | 0.433 | 0.374 | 0.351 | 0.493 |
-| ColBERT-A | 0.528 | 0.434 | 0.419 | 0.572 |
-| Cross-encoder (mxbai-rerank) | 0.550 | 0.488 | 0.458 | 0.653 |
-| BGE | 0.470 | 0.409 | 0.382 | 0.534 |
-| BGE-A | **0.596** | **0.502** | **0.479** | **0.662** |
+| BM25 | 0.307 | 0.263 | 0.243 | 0.355 |
+| ColBERT | 0.433 | 0.378 | 0.355 | 0.499 |
+| ColBERT-A | 0.530 | 0.437 | 0.422 | 0.577 |
+| Cross-encoder (mxbai-rerank) | 0.552 | 0.491 | 0.462 | 0.659 |
+| BGE | 0.472 | 0.416 | 0.387 | 0.540 |
+| BGE-A | **0.596** | **0.505** | **0.482** | **0.667** |
 
-ColBERT-A and BGE-A denote the domain-adapted models. Domain adaptation improved mean nDCG@10 by 16.0% for ColBERT and 23.9% for BGE.
+ColBERT-A and BGE-A denote the domain-adapted models. Domain adaptation improved mean nDCG@10 by 15.7% for ColBERT and 23.5% for BGE.
 
 The results should be interpreted as exploratory findings on a controlled, researcher-curated benchmark rather than definitive comparisons between retrieval architectures.
 
